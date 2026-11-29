@@ -33,6 +33,8 @@ washly-laundry/
 
 ## 2. Instalasi lokal dengan XAMPP
 
+Panduan database yang lebih lengkap, termasuk langkah phpMyAdmin, pengujian relasi, konfigurasi PDO, dan penanganan masalah tersedia di `docs/DATABASE_GUIDE.md`.
+
 1. Salin folder proyek `washly-laundry` ke `C:\xampp\htdocs\washly-laundry`.
 2. Buka XAMPP, lalu jalankan Apache dan MySQL.
 3. Buka `http://localhost/phpmyadmin`.

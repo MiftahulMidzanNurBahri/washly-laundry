@@ -15,7 +15,9 @@ const WashlyAPI = (() => {
     }
     const path = typeof window !== 'undefined' ? window.location.pathname : '';
     const isSubdir = /\/(customer|admin)\//.test(path);
-    return isSubdir ? '../backend/api' : './backend/api';
+    // The PHP backend is kept in washly-backend/backend/api in this project.
+    // Resolve it correctly from root pages and customer/admin subdirectories.
+    return isSubdir ? '../washly-backend/backend/api' : './washly-backend/backend/api';
   }
 
   // State initialization

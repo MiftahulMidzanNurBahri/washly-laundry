@@ -8,6 +8,12 @@ if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
     session_name('WASHLYSESSID');
+    // Share the same writable local session directory as the frontend.
+    $washlySessionPath = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . '.sessions';
+    if (!is_dir($washlySessionPath)) {
+        mkdir($washlySessionPath, 0775, true);
+    }
+    session_save_path($washlySessionPath);
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => '/',

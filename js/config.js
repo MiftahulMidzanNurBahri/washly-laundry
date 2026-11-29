@@ -22,7 +22,7 @@ const WASHLY_CONFIG = {
   // Ubah DEFAULT_DEMO_MODE menjadi false saat folder backend/api/*.php sudah siap di XAMPP/Laragon.
   // Biarkan API_BASE_URL bernilai null agar path otomatis menyesuaikan lokasi folder proyek.
   BACKEND: {
-    DEFAULT_DEMO_MODE: true,
+    DEFAULT_DEMO_MODE: false,
     API_BASE_URL: null
   },
 

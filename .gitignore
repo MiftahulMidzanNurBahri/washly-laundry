@@ -7,3 +7,5 @@ Desktop.ini
 *.log
 scratch/
 test-verify.js
+
+.sessions/

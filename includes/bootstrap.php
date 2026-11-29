@@ -5,6 +5,14 @@
  */
 
 if (session_status() === PHP_SESSION_NONE) {
+    session_name('WASHLYSESSID');
+    // Keep the session store inside the project so local XAMPP permissions
+    // on C:\xampp\tmp do not prevent login/session handling.
+    $washlySessionPath = __DIR__ . '/../.sessions';
+    if (!is_dir($washlySessionPath)) {
+        mkdir($washlySessionPath, 0775, true);
+    }
+    session_save_path($washlySessionPath);
     session_start();
 }
 
@@ -22,8 +30,9 @@ function washly_e(?string $value): string
  */
 function washly_current_user(string $defaultRole = 'customer'): array
 {
-    if (!empty($_SESSION['user']) && is_array($_SESSION['user'])) {
-        $u = $_SESSION['user'];
+    $sessionUser = $_SESSION['washly_user'] ?? $_SESSION['user'] ?? null;
+    if (is_array($sessionUser) && !empty($sessionUser)) {
+        $u = $sessionUser;
         $name = trim((string) ($u['name'] ?? $u['full_name'] ?? 'Pengguna'));
         $initials = (string) ($u['avatarText'] ?? $u['avatar_text'] ?? strtoupper(substr($name, 0, 2)));
         return [
