@@ -5,82 +5,11 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   initThemeSwitcher();
-  initPageTransitions();
   syncHeaderUserProfile();
   initMobileNavigation();
   highlightActiveNav();
   initLogoutHandlers();
 });
-
-// --------------------------------------------------------------------------
-// Smooth Page Transitions & Navigation Progress Bar
-// --------------------------------------------------------------------------
-function initPageTransitions() {
-  // Ensure progress bar element exists
-  let progressBar = document.getElementById('washly-page-progress');
-  if (!progressBar) {
-    progressBar = document.createElement('div');
-    progressBar.id = 'washly-page-progress';
-    document.body.prepend(progressBar);
-  }
-  // Finish entrance animation
-  document.body.classList.add('page-enter');
-  progressBar.style.width = '100%';
-  setTimeout(() => {
-    progressBar.style.opacity = '0';
-    setTimeout(() => {
-      progressBar.style.width = '0%';
-      progressBar.style.opacity = '1';
-    }, 200);
-    document.body.classList.remove('page-enter');
-  }, 260);
-
-  // Handle BFcache (Back/Forward navigation restore)
-  window.addEventListener('pageshow', (event) => {
-    document.body.classList.remove('page-exit');
-    document.body.classList.add('page-enter');
-    setTimeout(() => document.body.classList.remove('page-enter'), 260);
-  });
-
-  // Intercept eligible internal link clicks for smooth transition
-  document.addEventListener('click', (e) => {
-    const link = e.target.closest('a');
-    if (!link) return;
-
-    const href = link.getAttribute('href');
-    if (!href) return;
-
-    // Filter out anchors, protocols, targets, and modifiers
-    if (
-      href.startsWith('#') ||
-      href.startsWith('mailto:') ||
-      href.startsWith('tel:') ||
-      href.startsWith('javascript:') ||
-      link.target === '_blank' ||
-      link.hasAttribute('download') ||
-      e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
-    ) {
-      return;
-    }
-
-    // Check if origin matches or is relative
-    const isRelative = !href.startsWith('http://') && !href.startsWith('https://');
-    const isSameOrigin = href.startsWith(window.location.origin);
-    if (!isRelative && !isSameOrigin) return;
-
-    e.preventDefault();
-
-    // Trigger visual exit transition
-    if (progressBar) {
-      progressBar.style.width = '70%';
-    }
-    document.body.classList.add('page-exit');
-
-    setTimeout(() => {
-      window.location.href = href;
-    }, 130);
-  });
-}
 
 // --------------------------------------------------------------------------
 // Mobile Menu & Sidebar Drawer

@@ -97,7 +97,7 @@ require_once __DIR__ . '/../includes/head.php';
 
           <!-- Right Column: Weighing & Status Update Form -->
           <div>
-            <div class="card" style="box-shadow: var(--shadow-lg); border-color: var(--color-border);">
+            <div class="card">
               <div class="card-header" style="background:var(--color-surface-hover);">
                 <div>
                   <h3 class="card-title">Penimbangan &amp; Transisi Status</h3>
@@ -134,7 +134,7 @@ require_once __DIR__ . '/../includes/head.php';
 
                   <!-- Live Cost Calculation Card -->
                   <div class="cost-calculation-panel mb-lg">
-                    <span class="text-xs font-bold text-muted block mb-2xs" style="text-transform:uppercase;">Perhitungan Otomatis:</span>
+                    <span class="text-xs font-semibold text-muted block mb-2xs">Perhitungan Otomatis:</span>
                     <div class="cost-row">
                       <span>Subtotal Cucian:</span>
                       <strong id="admin-calc-subtotal">-</strong>

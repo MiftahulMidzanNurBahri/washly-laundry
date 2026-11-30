@@ -64,19 +64,17 @@ const WashlyApp = (() => {
     const duration = 3800;
 
     toast.innerHTML = `
-      <div style="display:flex; align-items:center; gap:10px; z-index:1;">
-        <span style="font-weight:600;">${WashlyValidators.escapeHtml(message)}</span>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span style="font-weight:500;">${WashlyValidators.escapeHtml(message)}</span>
       </div>
-      <button type="button" class="toast-close-btn" style="background:transparent; border:none; color:var(--color-text-muted); padding:2px 6px; cursor:pointer; font-size:16px; font-weight:700; border-radius:4px; z-index:1; transition:color 150ms ease;" aria-label="Tutup notifikasi">&times;</button>
-      <div class="toast-progress" style="animation-duration: ${duration}ms;"></div>
+      <button type="button" class="toast-close-btn" style="background:transparent; border:none; color:var(--color-text-muted); padding:2px 6px; cursor:pointer; font-size:16px; font-weight:600; border-radius:4px;" aria-label="Tutup notifikasi">&times;</button>
     `;
 
     const closeToast = () => {
       toast.style.opacity = '0';
-      toast.style.transform = 'translateX(110%) scale(0.95)';
       setTimeout(() => {
         if (toast.parentElement) toast.remove();
-      }, 220);
+      }, 160);
     };
 
     toast.querySelector('.toast-close-btn')?.addEventListener('click', closeToast);

@@ -6,29 +6,15 @@ $extraCss = 'customer.css';
 $inlineStyles = <<<'CSS'
     /* Hero section styles */
     .landing-hero {
-      background: linear-gradient(135deg, var(--color-primary-navy) 0%, var(--color-navy-dark) 60%, var(--color-navy-light) 100%);
+      background-color: var(--color-primary-navy);
       color: #FFFFFF;
-      padding: var(--space-3xl) 0 var(--space-2xl);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .landing-hero::before {
-      content: '';
-      position: absolute;
-      top: -30%;
-      right: -10%;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, var(--color-electric-blue-glow) 0%, transparent 70%);
-      border-radius: 50%;
-      pointer-events: none;
+      padding: var(--space-2xl) 0;
     }
 
     .hero-grid {
       display: grid;
       grid-template-columns: 1.2fr 0.8fr;
-      gap: var(--space-2xl);
+      gap: var(--space-xl);
       align-items: center;
     }
 
@@ -36,63 +22,59 @@ $inlineStyles = <<<'CSS'
       display: inline-flex;
       align-items: center;
       gap: var(--space-xs);
-      background: var(--color-electric-blue-light);
-      border: 1px solid var(--color-electric-blue-glow);
-      color: var(--color-electric-blue);
-      padding: 0.35rem 0.85rem;
-      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.12);
+      color: #EEEAF8;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-sm);
       font-size: var(--font-size-xs);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      margin-bottom: var(--space-md);
+      font-weight: 600;
+      margin-bottom: var(--space-sm);
     }
 
     .hero-title {
-      font-size: 2.75rem;
+      font-size: 2.125rem;
       color: #FFFFFF;
-      line-height: 1.15;
+      line-height: 1.25;
       margin-bottom: var(--space-md);
-      font-weight: 800;
+      font-weight: 700;
     }
 
     .hero-title span {
-      color: #B9ACDA;
+      color: #C7BCE3;
     }
 
     .hero-desc {
       color: #EEEAF8;
       font-size: var(--font-size-base);
       line-height: 1.6;
-      margin-bottom: var(--space-xl);
+      margin-bottom: var(--space-lg);
       max-width: 540px;
     }
 
     .hero-tracking-card {
       background: var(--color-surface);
       color: var(--color-text-primary);
-      border-radius: var(--radius-xl);
-      padding: var(--space-xl);
-      box-shadow: var(--shadow-xl);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--color-border);
     }
 
     .feature-card {
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
-      padding: var(--space-xl);
-      transition: all var(--transition-fast);
+      padding: var(--space-lg);
+      transition: border-color var(--transition-fast);
     }
 
     .feature-card:hover {
       border-color: var(--color-electric-blue);
-      transform: translateY(-4px);
-      box-shadow: var(--shadow-md);
     }
 
     .feature-icon-wrapper {
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       border-radius: var(--radius-md);
       background-color: var(--color-electric-blue-light);
       color: var(--color-electric-blue);
@@ -103,12 +85,12 @@ $inlineStyles = <<<'CSS'
     }
 
     .step-circle-number {
-      width: 40px;
-      height: 40px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       background: var(--color-primary-navy);
       color: #FFFFFF;
-      font-weight: 800;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -172,25 +154,25 @@ require_once __DIR__ . '/includes/head.php';
       <div class="hero-grid">
         <div>
           <div class="hero-badge">
-            <span>STANDAR LAUNDRY HIGIENIS & TRANSPARAN</span>
+            <span>Layanan Laundry Higienis &amp; Transparan</span>
           </div>
           <h1 class="hero-title">
             Pakaian Bersih Berseri, <br>
-            <span>Pelacakan Pasti</span> & Tepat Waktu.
+            <span>Pelacakan Pasti</span> &amp; Tepat Waktu.
           </h1>
           <p class="hero-desc">
             Rasakan kenyamanan laundry modern dengan parfum eksklusif tahan lama, penimbangan akurat di outlet, serta pemantauan status pesanan real-time tanpa rasa cemas pakaian tertukar.
           </p>
-          <div class="flex items-center gap-md flex-wrap">
+          <div class="flex items-center gap-sm flex-wrap">
             <a href="customer/order.php" class="btn btn-primary btn-lg" id="btn-hero-order">
               Buat Pesanan Laundry
             </a>
-            <a href="register.php" class="btn btn-secondary btn-lg" style="background: rgba(255,255,255,0.1); color:#FFFFFF; border-color: rgba(255,255,255,0.25);">
+            <a href="register.php" class="btn btn-secondary btn-lg" style="background: rgba(255,255,255,0.12); color:#FFFFFF; border-color: rgba(255,255,255,0.3);">
               Daftar Akun Baru
             </a>
           </div>
 
-          <div class="flex items-center gap-xl mt-xl flex-wrap" style="color: #EEEAF8; font-size: var(--font-size-xs);">
+          <div class="flex items-center gap-lg mt-lg flex-wrap" style="color: #EEEAF8; font-size: var(--font-size-xs);">
             <div>1 Mesin 1 Pelanggan</div>
             <div>Timbangan Digital Terbuka</div>
             <div>Notifikasi Status Jelas</div>
@@ -200,8 +182,8 @@ require_once __DIR__ . '/includes/head.php';
         <!-- Quick Tracking Box -->
         <div>
           <div class="hero-tracking-card" id="lacak">
-            <div class="flex items-center gap-xs mb-xs" style="color: var(--color-electric-blue);">
-              <span class="text-xs font-bold" style="letter-spacing: 0.05em; text-transform: uppercase;">Lacak Pesanan Cepat</span>
+            <div class="flex items-center gap-xs mb-2xs" style="color: var(--color-electric-blue);">
+              <span class="text-xs font-semibold">Lacak Pesanan Cepat</span>
             </div>
             <h3 style="margin-bottom: var(--space-xs);">Cek Status Cucian Anda</h3>
             <p class="text-sm text-secondary mb-md">

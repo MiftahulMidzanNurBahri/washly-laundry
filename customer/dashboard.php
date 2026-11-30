@@ -20,7 +20,7 @@ require_once __DIR__ . '/../includes/customer-header.php';
         <p>Pantau proses cucian Anda secara transparan dari serah terima pakaian hingga siap diambil di outlet.</p>
       </div>
       <div>
-        <a href="order.php" class="btn btn-primary btn-lg" style="box-shadow: 0 4px 14px rgba(0,0,0,0.25);">
+        <a href="order.php" class="btn btn-primary">
           + Buat Pesanan Baru
         </a>
       </div>
@@ -66,8 +66,8 @@ require_once __DIR__ . '/../includes/customer-header.php';
       <!-- Quick Tracking Form Widget (1 col) -->
       <div>
         <div class="card" style="padding: var(--space-lg); height: 100%;">
-          <div class="flex items-center gap-xs mb-xs" style="color:var(--color-electric-blue);">
-            <span class="text-xs font-bold" style="text-transform:uppercase;">Pelacakan Cepat</span>
+          <div class="flex items-center gap-xs mb-2xs" style="color:var(--color-electric-blue);">
+            <span class="text-xs font-semibold">Pelacakan Cepat</span>
           </div>
           <h4 style="margin-bottom: var(--space-xs);">Lacak Kode Nota</h4>
           <p class="text-xs text-secondary mb-md">
