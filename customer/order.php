@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Buat Pesanan Laundry Baru — Washly';
-$pageDescription = 'Pilih paket layanan laundry terbaik dengan layanan penjemputan kurir langsung ke alamat Anda di Washly.';
+$pageTitle = 'Buat Pesanan Baru - Washly Laundry';
+$pageDescription = 'Form pemesanan layanan laundry Washly.';
 $basePrefix = '../';
 $extraCss = 'customer.css';
 $pageScript = 'customer.js';
@@ -10,15 +10,12 @@ require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/customer-header.php';
 ?>
 
-  <!-- Main Container -->
-  <main class="container" style="padding-top: var(--space-xl); padding-bottom: var(--space-3xl);">
+  <main class="container-narrow" style="padding-top: 20px; padding-bottom: 36px;">
 
-    <div class="mb-xl">
-      <a href="dashboard.php" class="text-xs text-link font-semibold mb-xs" style="display:inline-block;">← Kembali ke Dashboard</a>
-      <h2>Buat Pesanan Laundry Baru</h2>
-      <p class="text-secondary text-sm">
-        Pilih layanan laundry yang Anda butuhkan dan konfirmasi alamat penjemputan kurir. Penimbangan berat akan dilakukan langsung oleh pihak laundry.
-      </p>
+    <div class="mb-md">
+      <a href="dashboard.php" class="text-xs text-link">&larr; Kembali ke Dashboard</a>
+      <h2 class="mt-2xs">Form Pemesanan Laundry</h2>
+      <p class="text-sm">Pilih paket layanan dan isi alamat penjemputan pakaian oleh kurir.</p>
     </div>
 
     <form id="order-create-form" novalidate>
@@ -26,132 +23,98 @@ require_once __DIR__ . '/../includes/customer-header.php';
 
       <div class="order-layout">
 
-        <!-- Left Column: Form Configuration -->
-        <div>
-
-          <!-- Step 1: Select Service -->
-          <div class="card mb-lg">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">1. Pilih Layanan Laundry</h3>
-                <p class="card-subtitle">Pilih jenis perawatan pakaian sesuai kebutuhan Anda</p>
-              </div>
-            </div>
-            <div class="card-body">
-              <div class="service-selection-grid" id="services-grid-container">
-                <!-- Dynamically populated by js/customer.js -->
-              </div>
+        <!-- Bagian 1: Pilih Layanan -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">1. Pilih Paket Layanan</h3>
+          </div>
+          <div class="card-body">
+            <div class="service-selection-grid" id="services-grid-container">
+              <!-- Diisi oleh js/customer.js -->
             </div>
           </div>
-
-          <!-- Step 2: Pickup Information & Notes -->
-          <div class="card mb-lg">
-            <div class="card-header">
-              <div>
-                <h3 class="card-title">2. Detail Penjemputan Kurir &amp; Catatan</h3>
-                <p class="card-subtitle">Informasi kontak, alamat penjemputan, dan instruksi penanganan pakaian</p>
-              </div>
-            </div>
-            <div class="card-body">
-
-              <div class="grid grid-cols-2 gap-sm mb-md">
-                <div class="form-group">
-                  <label for="order-customer-name" class="form-label">Nama Pemesan</label>
-                  <input type="text" id="order-customer-name" class="form-control" readonly>
-                </div>
-                <div class="form-group">
-                  <label for="order-customer-phone" class="form-label">Nomor WhatsApp</label>
-                  <input type="text" id="order-customer-phone" class="form-control" readonly>
-                </div>
-              </div>
-
-              <div class="form-group mb-md">
-                <label for="order-customer-address" class="form-label">
-                  Alamat Penjemputan Kurir <span class="required">*</span>
-                </label>
-                <textarea
-                  id="order-customer-address"
-                  class="form-textarea"
-                  rows="2"
-                  required
-                  placeholder="Masukkan alamat lengkap penjemputan pakaian oleh kurir Washly"
-                ></textarea>
-              </div>
-
-              <div class="form-group mb-md">
-                <label class="form-label">Metode Penyerahan &amp; Ketentuan Laundry</label>
-                <div class="order-notice" style="margin-top:0; background:var(--color-surface-hover); border-color:var(--color-border); color:var(--color-text-primary);">
-                  <div><strong>Metode Penyerahan:</strong> Penjemputan Kurir ke Alamat Pelanggan</div>
-                  <div class="mt-2xs text-secondary"><strong>Parfum &amp; Berat Cucian:</strong> Parfum mengikuti parfum yang tersedia di laundry (tanpa biaya tambahan), dan berat pakaian akan ditimbang secara akurat oleh pihak laundry.</div>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="order-notes" class="form-label">
-                  Catatan Khusus / Permintaan Khusus (Opsional)
-                </label>
-                <textarea
-                  id="order-notes"
-                  class="form-textarea"
-                  rows="3"
-                  placeholder="Contoh: Patokan rumah pagar hitam, baju putih kemeja kerja tolong dipisah, dll."
-                ></textarea>
-                <div class="form-hint">Kurir dan petugas laundry kami akan membaca catatan ini sebelum memproses cucian.</div>
-              </div>
-
-            </div>
-          </div>
-
         </div>
 
-        <!-- Right Column: Sticky Order Summary -->
-        <div>
-          <div class="card order-summary-card">
-            <div class="card-header">
-              <h3 class="card-title">Ringkasan Pesanan</h3>
+        <!-- Bagian 2: Data Penjemputan -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">2. Data Pelanggan &amp; Alamat Jemput</h3>
+          </div>
+          <div class="card-body">
+            <div class="form-group">
+              <label for="order-customer-name" class="form-label">Nama Pemesan</label>
+              <input type="text" id="order-customer-name" class="form-control" readonly>
             </div>
-            <div class="card-body">
 
-              <div class="summary-row">
-                <span>Layanan Dipilih:</span>
-                <strong id="summary-service-name">-</strong>
-              </div>
-
-              <div class="summary-row">
-                <span>Tarif Layanan:</span>
-                <strong id="summary-service-rate">-</strong>
-              </div>
-
-              <div class="summary-row">
-                <span>Metode Penyerahan:</span>
-                <strong>Jemput Kurir</strong>
-              </div>
-
-              <div class="summary-row">
-                <span>Parfum:</span>
-                <strong>Sesuai Parfum Laundry</strong>
-              </div>
-
-              <div class="summary-row">
-                <span>Berat Pakaian:</span>
-                <strong class="text-muted">Ditimbang Pihak Laundry</strong>
-              </div>
-
-              <div class="summary-total">
-                <span class="summary-total-label">Total Biaya:</span>
-                <span class="summary-total-value" id="summary-total-estimate" style="font-size: var(--font-size-base);">Menunggu Penimbangan</span>
-              </div>
-
-              <div class="order-notice">
-                <strong>Informasi Penimbangan:</strong><br>
-                Setelah pesanan dibuat, kurir kami akan menjemput pakaian Anda. Total biaya akhir akan otomatis tertera setelah pakaian ditimbang oleh pihak laundry.
-              </div>
-
-              <button type="submit" id="btn-submit-order" class="btn btn-primary btn-lg mt-lg" style="width: 100%;">
-                Konfirmasi &amp; Minta Jemput Kurir
-              </button>
-
+            <div class="form-group">
+              <label for="order-customer-phone" class="form-label">Nomor HP / WhatsApp</label>
+              <input type="text" id="order-customer-phone" class="form-control" readonly>
             </div>
+
+            <div class="form-group">
+              <label for="order-customer-address" class="form-label">
+                Alamat Penjemputan Kurir <span class="required">*</span>
+              </label>
+              <textarea
+                id="order-customer-address"
+                class="form-textarea"
+                rows="2"
+                required
+                placeholder="Masukkan alamat lengkap penjemputan pakaian"
+              ></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="order-notes" class="form-label">Catatan Tambahan (Opsional)</label>
+              <textarea
+                id="order-notes"
+                class="form-textarea"
+                rows="2"
+                placeholder="Contoh: Rumah pagar hitam, pakaian putih dipisah, dll."
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bagian 3: Ringkasan & Konfirmasi -->
+        <div class="card order-summary-card">
+          <div class="card-header">
+            <h3 class="card-title">3. Ringkasan Pesanan</h3>
+          </div>
+          <div class="card-body">
+            <div class="summary-row">
+              <span>Layanan Dipilih:</span>
+              <strong id="summary-service-name">-</strong>
+            </div>
+            <div class="summary-row">
+              <span>Tarif Layanan:</span>
+              <strong id="summary-service-rate">-</strong>
+            </div>
+            <div class="summary-row">
+              <span>Metode Penyerahan:</span>
+              <strong>Penjemputan Kurir</strong>
+            </div>
+            <div class="summary-row">
+              <span>Parfum:</span>
+              <strong>Parfum Standar Laundry (Gratis)</strong>
+            </div>
+            <div class="summary-row">
+              <span>Berat Cucian:</span>
+              <span class="text-muted">Ditimbang di Outlet</span>
+            </div>
+
+            <div class="summary-total">
+              <span class="summary-total-label">Estimasi Total:</span>
+              <span class="summary-total-value" id="summary-total-estimate" style="font-size: var(--font-size-sm);">Menunggu Penimbangan</span>
+            </div>
+
+            <div class="order-notice">
+              Catatan: Total biaya akhir akan dihitung setelah pakaian dijemput kurir dan ditimbang oleh petugas laundry.
+            </div>
+
+            <button type="submit" id="btn-submit-order" class="btn btn-primary mt-md" style="width: 100%;">
+              Konfirmasi &amp; Buat Pesanan
+            </button>
           </div>
         </div>
 

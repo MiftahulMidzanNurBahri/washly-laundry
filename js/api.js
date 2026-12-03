@@ -88,6 +88,9 @@ const WashlyAPI = (() => {
     const fallbackSvc = CONFIG.SERVICES.find(s => s.id === serviceId);
     const rawActual = raw.actualWeight !== undefined ? raw.actualWeight : raw.actual_weight;
     const rawFinal = raw.finalCost !== undefined ? raw.finalCost : raw.final_cost;
+    const rawEstimated = raw.estimatedWeight !== undefined ? raw.estimatedWeight : raw.estimated_weight;
+    const rawScentPrice = raw.scentPrice !== undefined ? raw.scentPrice : raw.scent_price;
+    const rawHandover = raw.handoverMethod || raw.handover_method || 'jemput-kurir';
 
     return {
       ...raw,
@@ -99,13 +102,13 @@ const WashlyAPI = (() => {
       serviceName: String(raw.serviceName ?? raw.service_name ?? (fallbackSvc ? fallbackSvc.name : '-')),
       unit: String(raw.unit ?? (fallbackSvc ? fallbackSvc.unit : 'kg')),
       pricePerUnit: Number(raw.pricePerUnit ?? raw.price_per_unit ?? (fallbackSvc ? fallbackSvc.price : 0)),
-      scent: CONFIG.DEFAULT_SCENT || 'Mengikuti Parfum Laundry',
-      scentPrice: 0,
-      estimatedWeight: null,
+      scent: String(raw.scent || raw.scent_name || CONFIG.DEFAULT_SCENT || 'Ocean Fresh'),
+      scentPrice: (rawScentPrice === null || rawScentPrice === undefined || rawScentPrice === '') ? 0 : Number(rawScentPrice),
+      estimatedWeight: (rawEstimated === null || rawEstimated === undefined || rawEstimated === '') ? null : Number(rawEstimated),
       actualWeight: (rawActual === null || rawActual === undefined || rawActual === '') ? null : Number(rawActual),
       finalCost: (rawFinal === null || rawFinal === undefined || rawFinal === '') ? null : Number(rawFinal),
       notes: String(raw.notes ?? ''),
-      handoverMethod: 'jemput-kurir',
+      handoverMethod: String(rawHandover),
       status: String(raw.status ?? CONFIG.STATUS.MENUNGGU),
       createdAt: String(raw.createdAt ?? raw.created_at ?? ''),
       timeline: Array.isArray(raw.timeline)
@@ -163,6 +166,9 @@ const WashlyAPI = (() => {
       try {
         json = JSON.parse(rawText);
       } catch (parseErr) {
+        if (res.status === 404) {
+          throw new Error(`Endpoint server ${endpoint} tidak tersedia (HTTP 404).`);
+        }
         throw new Error(`Respons server PHP bukan JSON yang valid (HTTP ${res.status}). Periksa error pada file ${endpoint}.`);
       }
     }
@@ -252,12 +258,41 @@ const WashlyAPI = (() => {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
+  let sessionCheckPromise = null;
+
+  async function ensureSession() {
+    if (isDemoMode()) {
+      return getCurrentUser();
+    }
+    if (sessionCheckPromise) {
+      return sessionCheckPromise;
+    }
+    sessionCheckPromise = (async () => {
+      try {
+        const resData = await apiRequest('/auth/me.php');
+        const rawUser = (resData && resData.user) ? resData.user : resData;
+        const user = normalizeUser(rawUser);
+        if (user && user.email) {
+          setCurrentUser(user);
+          return user;
+        }
+        setCurrentUser(null);
+        return null;
+      } catch (_err) {
+        setCurrentUser(null);
+        return null;
+      }
+    })();
+    return sessionCheckPromise;
+  }
+
   return {
     isDemoMode,
     setDemoMode,
     getBackendBaseUrl,
     getCurrentUser,
     setCurrentUser,
+    ensureSession,
     getAuthToken,
     setAuthToken,
 
@@ -354,20 +389,30 @@ const WashlyAPI = (() => {
 
       async logout() {
         sessionStorage.removeItem(CONFIG.STORAGE_KEYS.CURRENT_USER);
+        sessionCheckPromise = null;
         setAuthToken(null);
 
         if (!isDemoMode()) {
-          // Optional PHP Endpoint: POST /backend/api/auth/logout.php (destroy PHP session)
           try {
-            await fetch(`${getBackendBaseUrl()}/auth/logout.php`, {
-              method: 'POST',
-              credentials: 'include'
+            await apiRequest('/auth/logout.php', {
+              method: 'POST'
             });
           } catch (e) {
-            // Safe to ignore if logout.php is not implemented yet
+            // Safe fallback if session was already cleared
           }
         }
         return { success: true };
+      },
+
+      async me() {
+        if (isDemoMode()) {
+          return getCurrentUser();
+        }
+        const resData = await apiRequest('/auth/me.php');
+        const rawUser = (resData && resData.user) ? resData.user : resData;
+        const user = normalizeUser(rawUser);
+        setCurrentUser(user);
+        return user;
       }
     },
 
@@ -424,13 +469,12 @@ const WashlyAPI = (() => {
     services: {
       async list() {
         if (isDemoMode()) {
-          return CONFIG.SERVICES.filter(s => s.id !== 'sepatu-tas');
+          return CONFIG.SERVICES;
         }
         // PHP Endpoint: GET /backend/api/services/list.php
         const resData = await apiRequest('/services/list.php');
         const list = Array.isArray(resData) ? resData : (resData && Array.isArray(resData.services) ? resData.services : null);
-        const normalized = list ? list.map(normalizeService) : CONFIG.SERVICES;
-        return normalized.filter(s => s.id !== 'sepatu-tas');
+        return list ? list.map(normalizeService) : CONFIG.SERVICES;
       },
 
       getById(serviceId) {
@@ -643,6 +687,28 @@ const WashlyAPI = (() => {
           ...(resData || {})
         };
         return { success: true, order: normalizeOrder(rawOrder), isDemo: false };
+      },
+
+      async delete(orderId) {
+        if (isDemoMode()) {
+          await simulateLatency(200);
+          const orders = getStoredOrders();
+          const target = orders.find(o => o.id === orderId);
+          if (!target) {
+            throw new Error('Pesanan tidak ditemukan.');
+          }
+          if (target.status !== CONFIG.STATUS.MENUNGGU) {
+            throw new Error('Hanya pesanan yang belum diproses yang boleh dihapus.');
+          }
+          saveStoredOrders(orders.filter(o => o.id !== orderId));
+          return { success: true, id: orderId, deleted: true, isDemo: true };
+        }
+
+        // PHP Endpoint: DELETE /backend/api/orders/delete.php?id=...
+        const resData = await apiRequest(`/orders/delete.php?id=${encodeURIComponent(orderId)}`, {
+          method: 'DELETE'
+        });
+        return { success: true, ...(resData || {}), id: orderId, deleted: true, isDemo: false };
       },
 
       async getMetrics() {

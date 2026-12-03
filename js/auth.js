@@ -3,10 +3,46 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initAuthNoticeAndSessionRedirect();
   initPasswordToggles();
   initLoginForm();
   initRegisterForm();
 });
+
+function getSafeRedirectTarget(role) {
+  const params = new URLSearchParams(window.location.search);
+  const raw = (params.get('redirect') || '').trim();
+  if (!raw || raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('//') || raw.includes('javascript:')) {
+    return null;
+  }
+  if (role === 'admin' && raw.startsWith('customer/order-detail.php')) {
+    return raw.replace('customer/order-detail.php', 'admin/order-detail.php');
+  }
+  if (role === 'admin' && raw.startsWith('customer/')) {
+    return 'admin/dashboard.php';
+  }
+  if (role !== 'admin' && raw.startsWith('admin/')) {
+    return 'customer/dashboard.php';
+  }
+  return raw;
+}
+
+async function initAuthNoticeAndSessionRedirect() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('notice') === 'track') {
+    window.WashlyApp?.showToast('Silakan login terlebih dahulu untuk melihat detail pesanan Anda.', 'info');
+  }
+
+  if (!window.WashlyAPI) return;
+  const activeUser = window.WashlyAPI.ensureSession
+    ? await window.WashlyAPI.ensureSession()
+    : window.WashlyAPI.getCurrentUser();
+
+  if (activeUser) {
+    const redirectTarget = getSafeRedirectTarget(activeUser.role);
+    window.location.href = redirectTarget || (activeUser.role === 'admin' ? 'admin/dashboard.php' : 'customer/dashboard.php');
+  }
+}
 
 // Password visibility toggles
 function initPasswordToggles() {
@@ -66,12 +102,15 @@ function initLoginForm() {
       window.WashlyApp.showToast(`Selamat datang kembali, ${result.user.name}!`, 'success');
 
       setTimeout(() => {
-        if (result.user.role === 'admin') {
+        const redirectTarget = getSafeRedirectTarget(result.user.role);
+        if (redirectTarget) {
+          window.location.href = redirectTarget;
+        } else if (result.user.role === 'admin') {
           window.location.href = 'admin/dashboard.php';
         } else {
           window.location.href = 'customer/dashboard.php';
         }
-      }, 500);
+      }, 400);
     } catch (err) {
       window.WashlyApp.showToast(err.message || 'Login gagal. Periksa email dan kata sandi.', 'error');
       submitBtn.disabled = false;
@@ -151,8 +190,9 @@ function initRegisterForm() {
       await window.WashlyAPI.auth.register(payload);
       window.WashlyApp.showToast('Akun berhasil dibuat! Mengalihkan ke dashboard...', 'success');
       setTimeout(() => {
-        window.location.href = 'customer/dashboard.php';
-      }, 600);
+        const redirectTarget = getSafeRedirectTarget('customer');
+        window.location.href = redirectTarget || 'customer/dashboard.php';
+      }, 450);
     } catch (err) {
       window.WashlyApp.showToast(err.message || 'Pendaftaran gagal.', 'error');
       submitBtn.disabled = false;

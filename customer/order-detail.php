@@ -1,7 +1,7 @@
 <?php
 $requestedOrderId = isset($_GET['id']) ? trim((string) $_GET['id']) : '';
-$pageTitle = ($requestedOrderId !== '' ? "Pesanan {$requestedOrderId} — " : '') . 'Detail & Pelacakan Pesanan — Washly';
-$pageDescription = 'Lacak kemajuan tahapan pencucian pakaian Anda secara langsung di Washly.';
+$pageTitle = ($requestedOrderId !== '' ? "Pesanan {$requestedOrderId} - " : '') . 'Detail Pesanan - Washly Laundry';
+$pageDescription = 'Detail dan status pengerjaan pesanan laundry.';
 $basePrefix = '../';
 $extraCss = 'customer.css';
 $pageScript = 'customer.js';
@@ -11,121 +11,76 @@ require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/customer-header.php';
 ?>
 
-  <!-- Main Container -->
-  <main class="container" style="padding-top: var(--space-xl); padding-bottom: var(--space-3xl);" id="order-detail-container">
+  <main class="container-narrow" style="padding-top: 20px; padding-bottom: 36px;" id="order-detail-container">
 
-    <!-- Top Action Bar -->
-    <div class="flex items-center justify-between mb-lg flex-wrap gap-sm">
+    <div class="flex items-center justify-between mb-md flex-wrap gap-xs">
       <div>
-        <a href="history.php" class="text-xs text-link font-semibold mb-xs" style="display:inline-block;">← Kembali ke Riwayat Pesanan</a>
-        <div class="flex items-center gap-sm flex-wrap">
+        <a href="history.php" class="text-xs text-link">&larr; Kembali ke Riwayat</a>
+        <div class="flex items-center gap-xs flex-wrap mt-2xs">
           <h2 id="detail-order-code"><?= $requestedOrderId !== '' ? washly_e($requestedOrderId) : 'Memuat...' ?></h2>
           <div id="detail-status-badge"></div>
         </div>
         <p class="text-xs text-muted mt-2xs">
-          Waktu Pemesanan: <span id="detail-order-date">-</span>
+          Tanggal Pesan: <span id="detail-order-date">-</span>
         </p>
       </div>
 
-      <div class="flex items-center gap-xs">
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-code">
-          Salin Kode
-        </button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-print-order">
-          Cetak Nota
-        </button>
-      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-print-order">Cetak Nota</button>
     </div>
 
-    <!-- Stepper Progress Card -->
-    <div class="card mb-xl">
-      <div class="card-header">
-        <h3 class="card-title">Tahapan Status Cucian</h3>
-      </div>
-      <div class="card-body">
-        <div class="stepper" id="detail-stepper">
-          <!-- Dynamically populated by js/customer.js -->
-        </div>
-      </div>
-    </div>
-
-    <!-- 2 Column Details Layout -->
     <div class="order-layout">
 
-      <!-- Left Column: Order Info & Timeline -->
-      <div>
-        <!-- Information Card -->
-        <div class="card mb-lg">
-          <div class="card-header">
-            <h3 class="card-title">Informasi Layanan &amp; Pelanggan</h3>
-          </div>
-          <div class="card-body">
-            <div class="grid grid-cols-2 gap-md">
-              <div>
-                <span class="text-xs text-muted block">Jenis Layanan:</span>
-                <strong id="detail-service-name" style="font-size: var(--font-size-sm);">-</strong>
-              </div>
-              <div>
-                <span class="text-xs text-muted block">Nama Pelanggan:</span>
-                <strong id="detail-customer-name" style="font-size: var(--font-size-sm);">-</strong>
-              </div>
-              <div>
-                <span class="text-xs text-muted block">Nomor Telepon:</span>
-                <span id="detail-customer-phone" class="text-sm font-medium">-</span>
-              </div>
-              <div>
-                <span class="text-xs text-muted block">Metode Serah Terima:</span>
-                <span id="detail-handover-method" class="text-sm font-medium">-</span>
-              </div>
-            </div>
-
-            <div class="mt-md pt-sm" style="border-top: 1px solid var(--color-border-light);">
-              <span class="text-xs text-muted block mb-2xs">Catatan Khusus Pelanggan:</span>
-              <p id="detail-order-notes" class="text-sm text-secondary">-</p>
-            </div>
-          </div>
+      <!-- Kotak 1: Status, Data Pesanan & Biaya -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Informasi &amp; Tagihan Pesanan</h3>
         </div>
+        <div class="card-body">
+          <div class="stepper mb-md" id="detail-stepper">
+            <!-- Diisi oleh js/customer.js -->
+          </div>
 
-        <!-- Activity Log Card -->
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Riwayat Aktivitas &amp; Catatan</h3>
+          <div class="summary-row">
+            <span>Jenis Layanan:</span>
+            <strong id="detail-service-name">-</strong>
           </div>
-          <div class="card-body">
-            <div class="timeline" id="detail-timeline-list">
-              <!-- Dynamically populated by js/customer.js -->
-            </div>
+          <div class="summary-row">
+            <span>Nama Pelanggan:</span>
+            <strong id="detail-customer-name">-</strong>
           </div>
+          <div class="summary-row">
+            <span>Nomor Telepon:</span>
+            <span id="detail-customer-phone">-</span>
+          </div>
+          <div class="summary-row">
+            <span>Metode Penyerahan:</span>
+            <span id="detail-handover-method">-</span>
+          </div>
+          <div class="summary-row">
+            <span>Catatan:</span>
+            <span id="detail-order-notes" class="text-secondary">-</span>
+          </div>
+
+          <div class="mt-md pt-sm" style="border-top: 1px solid var(--color-border);" id="detail-weight-cost-box">
+            <!-- Diisi oleh js/customer.js -->
+          </div>
+
+          <p class="text-xs text-muted mt-md">
+            Pengambilan Outlet: Jl. Kemang Raya No. 14, Jakarta Selatan (07:00 &ndash; 21:00 WIB). Tunjukkan kode pesanan saat mengambil pakaian.
+          </p>
         </div>
       </div>
 
-      <!-- Right Column: Weight, Billing & Outlet Instructions -->
-      <div>
-        <!-- Cost & Weight Card -->
-        <div class="card mb-lg">
-          <div class="card-header">
-            <h3 class="card-title">Rincian Berat &amp; Tagihan</h3>
-          </div>
-          <div class="card-body" id="detail-weight-cost-box">
-            <!-- Dynamically populated by js/customer.js -->
+      <!-- Kotak 2: Riwayat Status -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Riwayat Status Pesanan</h3>
+        </div>
+        <div class="card-body">
+          <div class="timeline" id="detail-timeline-list">
+            <!-- Diisi oleh js/customer.js -->
           </div>
         </div>
-
-        <!-- Outlet Info Card -->
-        <div class="card">
-          <div class="card-header">
-            <h3 class="card-title">Lokasi &amp; Pengambilan</h3>
-          </div>
-          <div class="card-body text-xs text-secondary">
-            <strong style="color:var(--color-primary-navy); display:block; margin-bottom:4px;">Outlet Utama Washly</strong>
-            <p>Jl. Kemang Raya No. 14, Mampang Prapatan, Jakarta Selatan</p>
-            <p class="mt-xs">Jam Operasional: <strong>07:00 – 21:00 WIB</strong></p>
-            <div class="order-notice mt-sm" style="background:var(--color-surface-hover); border-color:var(--color-border); color:var(--color-text-secondary);">
-              Tunjukkan kode pesanan ini kepada kasir saat mengambil pakaian di outlet.
-            </div>
-          </div>
-        </div>
-
       </div>
 
     </div>

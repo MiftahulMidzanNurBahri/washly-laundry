@@ -14,7 +14,7 @@ const WASHLY_CONFIG = {
     AUTH_TOKEN: 'washly_auth_token',
     USERS: 'washly_users_store_v1',
     ORDERS: 'washly_orders_store_v2',
-    DEMO_MODE: 'washly_demo_mode_enabled',
+    DEMO_MODE: 'washly_demo_mode_v2',
     NOTIFICATION: 'washly_pending_toast'
   },
 
@@ -124,13 +124,23 @@ const WASHLY_CONFIG = {
       description: 'Perawatan khusus selimut tebal dan bed cover dengan mesin kapasitas besar.',
       icon: 'bed',
       popular: false
+    },
+    {
+      id: 'sepatu-tas',
+      name: 'Deep Clean Sepatu & Tas',
+      unit: 'pasang',
+      price: 30000,
+      duration: '3 Hari',
+      description: 'Pembersihan detail khusus bahan sneaker, kulit, kanvas dan suede.',
+      icon: 'tag',
+      popular: false
     }
   ],
 
-  // Parfum mengikuti ketersediaan standar di laundry (tanpa biaya tambahan)
-  DEFAULT_SCENT: 'Mengikuti Parfum Laundry',
+  // Parfum default sesuai katalog backend (tanpa biaya tambahan)
+  DEFAULT_SCENT: 'Ocean Fresh',
   SCENTS: [
-    { id: 'standar-laundry', name: 'Mengikuti Parfum Laundry', price: 0, desc: 'Mengikuti parfum yang tersedia di laundry' }
+    { id: 'ocean-fresh', name: 'Ocean Fresh', price: 0, desc: 'Segar dan sejuk (tanpa biaya tambahan)' }
   ]
 };
 

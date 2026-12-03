@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Pengaturan Profil — Washly';
-$pageDescription = 'Kelola informasi profil, nomor WhatsApp, dan alamat domisili pelanggan Washly.';
+$pageTitle = 'Profil Pelanggan - Washly Laundry';
+$pageDescription = 'Pengaturan profil akun pelanggan Washly Laundry.';
 $basePrefix = '../';
 $extraCss = 'customer.css';
 $pageScript = 'customer.js';
@@ -12,28 +12,18 @@ require_once __DIR__ . '/../includes/customer-header.php';
 $profileUser = washly_current_user('customer');
 ?>
 
-  <!-- Main Container -->
-  <main class="container-narrow" style="padding-top: var(--space-xl); padding-bottom: var(--space-3xl);">
+  <main class="container-narrow" style="padding-top: 20px; padding-bottom: 36px;">
 
-    <div class="mb-xl">
-      <a href="dashboard.php" class="text-xs text-link font-semibold mb-xs" style="display:inline-block;">← Kembali ke Dashboard</a>
-      <h2>Pengaturan Profil Pelanggan</h2>
-      <p class="text-secondary text-sm">
-        Perbarui informasi kontak dan alamat pengambilan laundry Anda.
-      </p>
+    <div class="mb-md">
+      <a href="dashboard.php" class="text-xs text-link">&larr; Kembali ke Dashboard</a>
+      <h2 class="mt-2xs">Profil Saya</h2>
+      <p class="text-sm">Perbarui nama, nomor telepon, dan alamat penjemputan Anda.</p>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <div class="flex items-center gap-md">
-          <div class="user-avatar" style="width: 52px; height: 52px; font-size: var(--font-size-lg);">
-            <?= washly_e($profileUser['initials']) ?>
-          </div>
-          <div>
-            <h3 class="card-title"><?= washly_e($profileUser['name']) ?></h3>
-            <span class="badge badge-role mt-2xs">Pelanggan Terverifikasi</span>
-          </div>
-        </div>
+        <h3 class="card-title"><?= washly_e($profileUser['name']) ?></h3>
+        <span class="badge badge-role">Pelanggan</span>
       </div>
 
       <div class="card-body">
@@ -43,29 +33,22 @@ $profileUser = washly_current_user('customer');
             <input type="text" id="profile-name" class="form-control" required>
           </div>
 
-          <div class="grid grid-cols-2 gap-md">
-            <div class="form-group">
-              <label for="profile-email" class="form-label">Alamat Email</label>
-              <input type="email" id="profile-email" class="form-control" readonly style="background-color: var(--color-surface-hover);">
-              <span class="form-hint">Email digunakan sebagai ID akun masuk utama.</span>
-            </div>
-
-            <div class="form-group">
-              <label for="profile-phone" class="form-label">Nomor WhatsApp / HP</label>
-              <input type="tel" id="profile-phone" class="form-control" required>
-            </div>
+          <div class="form-group">
+            <label for="profile-email" class="form-label">Email (Tidak dapat diubah)</label>
+            <input type="email" id="profile-email" class="form-control" readonly>
           </div>
 
           <div class="form-group">
-            <label for="profile-address" class="form-label">Alamat Domisili</label>
-            <textarea id="profile-address" class="form-textarea" rows="3" placeholder="Alamat rumah atau kantor"></textarea>
+            <label for="profile-phone" class="form-label">Nomor HP / WhatsApp</label>
+            <input type="tel" id="profile-phone" class="form-control" required>
           </div>
 
-          <div class="flex justify-end pt-md" style="border-top: 1px solid var(--color-border);">
-            <button type="submit" class="btn btn-primary">
-              Simpan Perubahan Profil
-            </button>
+          <div class="form-group">
+            <label for="profile-address" class="form-label">Alamat Lengkap</label>
+            <textarea id="profile-address" class="form-textarea" rows="3" placeholder="Alamat rumah / kos"></textarea>
           </div>
+
+          <button type="submit" class="btn btn-primary">Simpan Profil</button>
         </form>
       </div>
     </div>

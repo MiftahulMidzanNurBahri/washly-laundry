@@ -1,6 +1,6 @@
 /**
  * Washly - Customer Experience Controller
- * Manages Customer Dashboard, Order Creation, Order Tracking & History
+ * Manages Customer Dashboard, Order Creation, Order Tracking, History & Profile
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -35,24 +35,55 @@ function detectCustomerPage() {
   return '';
 }
 
+async function ensureCustomerSession(redirectRelativePath = '') {
+  const user = window.WashlyAPI.ensureSession
+    ? await window.WashlyAPI.ensureSession()
+    : window.WashlyAPI.getCurrentUser();
+
+  if (!user) {
+    const query = redirectRelativePath
+      ? `?redirect=${encodeURIComponent(redirectRelativePath)}`
+      : '';
+    window.location.href = `../login.php${query}`;
+    return null;
+  }
+
+  if (user.role === 'admin') {
+    window.location.href = '../admin/dashboard.php';
+    return null;
+  }
+
+  return user;
+}
+
+function formatHandoverLabel(method) {
+  if (method === 'antar-sendiri') return 'Antar Sendiri ke Outlet';
+  return 'Penjemputan Kurir';
+}
+
 // --------------------------------------------------------------------------
 // Customer Dashboard
 // --------------------------------------------------------------------------
 async function initCustomerDashboard() {
-  const user = window.WashlyAPI.getCurrentUser();
-  if (!user) {
-    window.location.href = '../login.php';
-    return;
-  }
+  const user = await ensureCustomerSession('customer/dashboard.php');
+  if (!user) return;
 
-  // Update greeting
   const greetingEl = document.getElementById('user-greeting-name');
   if (greetingEl) greetingEl.textContent = user.name;
+
+  const spotlightContainer = document.getElementById('ongoing-order-spotlight');
+  const recentTbody = document.getElementById('recent-orders-tbody');
+
+  if (spotlightContainer) {
+    spotlightContainer.innerHTML = `<div class="card"><div class="card-body text-sm text-muted">Memuat status pesanan berjalan...</div></div>`;
+  }
+  if (recentTbody) {
+    recentTbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding: 16px;">Memuat riwayat pesanan...</td></tr>`;
+  }
 
   try {
     const orders = await window.WashlyAPI.orders.listCustomerOrders(user.id);
 
-    // Compute stats
     const activeOrders = orders.filter(o => o.status === 'Menunggu Penyerahan' || o.status === 'Diproses');
     const readyOrders = orders.filter(o => o.status === 'Siap Diambil');
     const completedOrders = orders.filter(o => o.status === 'Diambil');
@@ -65,17 +96,31 @@ async function initCustomerDashboard() {
     if (statReady) statReady.textContent = readyOrders.length;
     if (statCompleted) statCompleted.textContent = completedOrders.length;
 
-    // Render ongoing order spotlight card
     renderOngoingOrderCard(activeOrders.concat(readyOrders)[0]);
-
-    // Render recent orders table
     renderRecentOrdersTable(orders.slice(0, 5));
   } catch (err) {
     console.error('Error loading dashboard data:', err);
-    window.WashlyApp.showToast('Gagal memuat data dashboard.', 'error');
+    window.WashlyApp.showToast(err.message || 'Gagal memuat data dashboard.', 'error');
+    if (spotlightContainer) {
+      spotlightContainer.innerHTML = `
+        <div class="card">
+          <div class="card-body text-sm" style="color: var(--color-error);">
+            Gagal memuat data pesanan: ${WashlyValidators.escapeHtml(err.message || 'Terjadi kesalahan koneksi.')}
+          </div>
+        </div>
+      `;
+    }
+    if (recentTbody) {
+      recentTbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="text-center text-sm" style="padding: 16px; color: var(--color-error);">
+            Gagal memuat riwayat pesanan.
+          </td>
+        </tr>
+      `;
+    }
   }
 
-  // Tracking code search box shortcut
   const trackForm = document.getElementById('tracking-quick-form');
   if (trackForm) {
     trackForm.addEventListener('submit', (e) => {
@@ -97,10 +142,12 @@ function renderOngoingOrderCard(order) {
 
   if (!order) {
     container.innerHTML = `
-      <div class="empty-state" style="padding: var(--space-xl) var(--space-md); border: 1px dashed var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface);">
-        <div class="empty-state-title">Tidak Ada Pesanan Berjalan</div>
-        <div class="empty-state-text">Semua pakaian Anda telah selesai atau belum ada pesanan baru.</div>
-        <a href="order.php" class="btn btn-primary btn-sm">Buat Pesanan Laundry Sekarang</a>
+      <div class="card">
+        <div class="empty-state">
+          <div class="empty-state-title">Tidak Ada Pesanan Berjalan</div>
+          <div class="empty-state-text">Semua pesanan Anda sudah selesai atau belum ada pesanan baru.</div>
+          <a href="order.php" class="btn btn-primary btn-sm">Buat Pesanan Baru</a>
+        </div>
       </div>
     `;
     return;
@@ -110,7 +157,7 @@ function renderOngoingOrderCard(order) {
   const stepIndex = statusDetails ? statusDetails.stepIndex : 1;
 
   container.innerHTML = `
-    <div class="card card-hover" style="border-left: 4px solid var(--color-electric-blue);">
+    <div class="card">
       <div class="card-body">
         <div class="flex items-center justify-between mb-sm flex-wrap gap-xs">
           <div>
@@ -121,10 +168,9 @@ function renderOngoingOrderCard(order) {
         </div>
 
         <p class="text-sm text-secondary mb-md">
-          Layanan: <strong>${WashlyValidators.escapeHtml(order.serviceName)}</strong> • Metode: <strong>Penjemputan Kurir</strong>
+          Layanan: <strong>${WashlyValidators.escapeHtml(order.serviceName)}</strong> &bull; Metode: <strong>${WashlyValidators.escapeHtml(formatHandoverLabel(order.handoverMethod))}</strong>
         </p>
 
-        <!-- Stepper Indicator -->
         <div class="stepper mb-md">
           <div class="step-item ${stepIndex >= 1 ? (stepIndex > 1 ? 'completed' : 'active') : ''}">
             <div class="step-circle">1</div>
@@ -147,11 +193,11 @@ function renderOngoingOrderCard(order) {
         <div class="flex items-center justify-between pt-sm flex-wrap gap-xs" style="border-top: 1px solid var(--color-border-light);">
           <div class="text-xs text-secondary">
             ${order.actualWeight !== null
-              ? `Berat Ditimbang: <strong>${order.actualWeight} ${order.unit}</strong> | Total: <strong style="color:var(--color-primary-navy);">${window.WashlyApp.formatRupiah(order.finalCost)}</strong>` 
-              : `Berat & Tagihan: <strong>Menunggu Penimbangan Pihak Laundry</strong>`}
+              ? `Berat Ditimbang: <strong>${order.actualWeight} ${WashlyValidators.escapeHtml(order.unit)}</strong> | Total: <strong style="color:var(--color-primary-navy);">${window.WashlyApp.formatRupiah(order.finalCost)}</strong>`
+              : `Berat &amp; Tagihan: <strong>Menunggu Penimbangan di Outlet</strong>`}
           </div>
           <a href="order-detail.php?id=${encodeURIComponent(order.id)}" class="btn btn-outline-primary btn-sm">
-            Lihat Detail & Lacak
+            Lihat Detail
           </a>
         </div>
       </div>
@@ -166,7 +212,7 @@ function renderRecentOrdersTable(orders) {
   if (orders.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="7" class="text-center" style="padding: var(--space-xl);">
+        <td colspan="7" class="text-center" style="padding: 20px;">
           <p class="text-sm text-muted">Belum ada riwayat pesanan.</p>
         </td>
       </tr>
@@ -179,7 +225,7 @@ function renderRecentOrdersTable(orders) {
       <td><strong style="color:var(--color-primary-navy);">${WashlyValidators.escapeHtml(order.id)}</strong></td>
       <td>${WashlyValidators.escapeHtml(order.serviceName)}</td>
       <td>${window.WashlyApp.formatDateIndo(order.createdAt, false)}</td>
-      <td>${order.actualWeight !== null ? `${order.actualWeight} ${order.unit}` : '<span class="text-muted">Menunggu Penimbangan</span>'}</td>
+      <td>${order.actualWeight !== null ? `${order.actualWeight} ${WashlyValidators.escapeHtml(order.unit)}` : '<span class="text-muted">Menunggu Penimbangan</span>'}</td>
       <td><strong>${window.WashlyApp.formatRupiah(order.finalCost)}</strong></td>
       <td>${window.WashlyApp.renderStatusBadge(order.status)}</td>
       <td class="text-right">
@@ -192,17 +238,19 @@ function renderRecentOrdersTable(orders) {
 // --------------------------------------------------------------------------
 // Order Creation Form
 // --------------------------------------------------------------------------
-function initOrderCreationPage() {
+async function initOrderCreationPage() {
   const form = document.getElementById('order-create-form');
   if (!form) return;
 
-  const user = window.WashlyAPI.getCurrentUser();
-  if (!user) {
-    window.location.href = '../login.php';
-    return;
-  }
+  const params = new URLSearchParams(window.location.search);
+  const preselectedServiceId = (params.get('service') || '').trim();
+  const returnPath = preselectedServiceId
+    ? `customer/order.php?service=${encodeURIComponent(preselectedServiceId)}`
+    : 'customer/order.php';
 
-  // Pre-fill user data
+  const user = await ensureCustomerSession(returnPath);
+  if (!user) return;
+
   const custNameInput = document.getElementById('order-customer-name');
   const custPhoneInput = document.getElementById('order-customer-phone');
   const custAddressInput = document.getElementById('order-customer-address');
@@ -210,22 +258,20 @@ function initOrderCreationPage() {
   if (custPhoneInput) custPhoneInput.value = user.phone || '';
   if (custAddressInput) custAddressInput.value = user.address || '';
 
-  // Render Services Grid
-  renderServicesSelection();
+  await renderServicesSelection(preselectedServiceId);
 
-  // Form submit handler
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
     const selectedServiceEl = document.querySelector('.service-card.selected');
     if (!selectedServiceEl) {
-      window.WashlyApp.showToast('Silakan pilih salah satu layanan laundry.', 'error');
+      window.WashlyApp.showToast('Silakan pilih salah satu paket layanan laundry.', 'error');
       return;
     }
 
     const pickupAddress = custAddressInput ? custAddressInput.value.trim() : (user.address || '');
     if (!pickupAddress || pickupAddress.length < 5) {
-      window.WashlyApp.showToast('Silakan lengkapi alamat penjemputan kurir.', 'error');
+      window.WashlyApp.showToast('Silakan lengkapi alamat penjemputan kurir (minimal 5 karakter).', 'error');
       if (custAddressInput) custAddressInput.focus();
       return;
     }
@@ -238,7 +284,7 @@ function initOrderCreationPage() {
 
     const submitBtn = document.getElementById('btn-submit-order');
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Membuat Pesanan...';
+    submitBtn.textContent = 'Memproses Pesanan...';
 
     try {
       const payload = {
@@ -252,39 +298,42 @@ function initOrderCreationPage() {
       };
 
       const result = await window.WashlyAPI.orders.create(payload);
-      window.WashlyApp.showToast(`Pesanan ${result.order.id} berhasil dibuat! Kurir akan segera menjemput.`, 'success');
+      window.WashlyApp.showToast(`Pesanan ${result.order.id} berhasil dibuat!`, 'success');
 
       setTimeout(() => {
         window.location.href = `order-detail.php?id=${encodeURIComponent(result.order.id)}`;
-      }, 600);
+      }, 450);
     } catch (err) {
       window.WashlyApp.showToast(err.message || 'Gagal membuat pesanan.', 'error');
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Konfirmasi & Minta Jemput Kurir';
+      submitBtn.textContent = 'Konfirmasi & Buat Pesanan';
     }
   });
-
-  // Initial calculation
-  updateOrderCalculation();
 }
 
-function renderServicesSelection() {
+async function renderServicesSelection(preselectedServiceId = '') {
   const container = document.getElementById('services-grid-container');
   if (!container) return;
 
+  container.innerHTML = `<div class="text-sm text-muted">Memuat daftar paket layanan...</div>`;
+
   const paintServices = (services) => {
+    const matchedIdx = preselectedServiceId
+      ? services.findIndex(s => s.id === preselectedServiceId)
+      : 0;
+    const activeIdx = matchedIdx >= 0 ? matchedIdx : 0;
+
     container.innerHTML = services.map((svc, idx) => `
-      <div class="service-card ${idx === 0 ? 'selected' : ''}" data-service-id="${svc.id}" data-price="${svc.price}" data-unit="${svc.unit}">
+      <div class="service-card ${idx === activeIdx ? 'selected' : ''}" data-service-id="${WashlyValidators.escapeHtml(svc.id)}" data-price="${svc.price}" data-unit="${WashlyValidators.escapeHtml(svc.unit)}">
         <div class="service-name">${WashlyValidators.escapeHtml(svc.name)}</div>
-        <div class="service-price">${window.WashlyApp.formatRupiah(svc.price)} / ${svc.unit}</div>
+        <div class="service-price">${window.WashlyApp.formatRupiah(svc.price)} / ${WashlyValidators.escapeHtml(svc.unit)}</div>
         <div class="service-desc">${WashlyValidators.escapeHtml(svc.description)}</div>
         <div class="service-duration">
-          <span>Estimasi: ${svc.duration}</span>
+          <span>Estimasi: ${WashlyValidators.escapeHtml(svc.duration)}</span>
         </div>
       </div>
     `).join('');
 
-    // Attach card selection listeners
     container.querySelectorAll('.service-card').forEach(card => {
       card.addEventListener('click', () => {
         container.querySelectorAll('.service-card').forEach(c => c.classList.remove('selected'));
@@ -292,23 +341,23 @@ function renderServicesSelection() {
         updateOrderCalculation();
       });
     });
+
+    updateOrderCalculation();
   };
 
-  paintServices(window.WASHLY_CONFIG.SERVICES);
-
-  // When connected to PHP backend, sync service catalog dynamically from MySQL if available
   if (!window.WashlyAPI.isDemoMode()) {
-    window.WashlyAPI.services.list()
-      .then(remoteServices => {
-        if (Array.isArray(remoteServices) && remoteServices.length > 0) {
-          paintServices(remoteServices);
-          updateOrderCalculation();
-        }
-      })
-      .catch(() => {
-        // Gracefully keep local catalog if /services/list.php is not yet available
-      });
+    try {
+      const remoteServices = await window.WashlyAPI.services.list();
+      if (Array.isArray(remoteServices) && remoteServices.length > 0) {
+        paintServices(remoteServices);
+        return;
+      }
+    } catch (_err) {
+      // Fallback to local config catalog if backend services endpoint fails
+    }
   }
+
+  paintServices(window.WASHLY_CONFIG.SERVICES);
 }
 
 function updateOrderCalculation() {
@@ -319,7 +368,6 @@ function updateOrderCalculation() {
   const unit = selectedCard.dataset.unit;
   const serviceName = selectedCard.querySelector('.service-name').textContent;
 
-  // Update Summary UI elements
   const elSvcName = document.getElementById('summary-service-name');
   const elSvcRate = document.getElementById('summary-service-rate');
 
@@ -335,11 +383,30 @@ function updateOrderCalculation() {
 // --------------------------------------------------------------------------
 async function initOrderDetailPage() {
   const urlParams = new URLSearchParams(window.location.search);
-  const orderId = urlParams.get('id');
+  const orderId = (urlParams.get('id') || '').trim();
 
   if (!orderId) {
     window.location.href = 'dashboard.php';
     return;
+  }
+
+  // In live backend mode, /orders/detail.php requires an authenticated session
+  if (!window.WashlyAPI.isDemoMode()) {
+    const user = await window.WashlyAPI.ensureSession();
+    if (!user) {
+      const target = `customer/order-detail.php?id=${encodeURIComponent(orderId)}`;
+      window.location.href = `../login.php?redirect=${encodeURIComponent(target)}&notice=track`;
+      return;
+    }
+    if (user.role === 'admin') {
+      window.location.href = `../admin/order-detail.php?id=${encodeURIComponent(orderId)}`;
+      return;
+    }
+  }
+
+  const weightBox = document.getElementById('detail-weight-cost-box');
+  if (weightBox) {
+    weightBox.innerHTML = `<div class="text-sm text-muted">Memuat rincian pesanan...</div>`;
   }
 
   try {
@@ -347,12 +414,20 @@ async function initOrderDetailPage() {
     renderOrderDetailView(order);
   } catch (err) {
     const mainContainer = document.getElementById('order-detail-container');
+    const isGuest = !window.WashlyAPI.getCurrentUser();
+    const backHref = isGuest ? '../login.php' : 'dashboard.php';
+    const backLabel = isGuest ? 'Kembali ke Login' : 'Kembali ke Dashboard';
+
     if (mainContainer) {
       mainContainer.innerHTML = `
-        <div class="empty-state">
-          <div class="empty-state-title">Pesanan Tidak Ditemukan</div>
-          <div class="empty-state-text">Pesanan dengan kode <strong>${WashlyValidators.escapeHtml(orderId)}</strong> tidak terdaftar dalam sistem Washly.</div>
-          <a href="dashboard.php" class="btn btn-secondary">Kembali ke Dashboard</a>
+        <div class="card">
+          <div class="empty-state">
+            <div class="empty-state-title">Gagal Memuat Detail Pesanan</div>
+            <div class="empty-state-text">
+              ${WashlyValidators.escapeHtml(err.message || `Pesanan dengan kode ${orderId} tidak ditemukan.`)}
+            </div>
+            <a href="${backHref}" class="btn btn-secondary btn-sm">${backLabel}</a>
+          </div>
         </div>
       `;
     }
@@ -360,7 +435,6 @@ async function initOrderDetailPage() {
 }
 
 function renderOrderDetailView(order) {
-  // Order Code & Status Badge
   const codeEl = document.getElementById('detail-order-code');
   const badgeEl = document.getElementById('detail-status-badge');
   const dateEl = document.getElementById('detail-order-date');
@@ -369,7 +443,6 @@ function renderOrderDetailView(order) {
   if (badgeEl) badgeEl.innerHTML = window.WashlyApp.renderStatusBadge(order.status);
   if (dateEl) dateEl.textContent = window.WashlyApp.formatDateIndo(order.createdAt);
 
-  // Stepper Progression
   const statusDetails = window.WASHLY_CONFIG.STATUS_DETAILS[order.status] || { stepIndex: 1 };
   const currentStep = statusDetails.stepIndex;
 
@@ -399,14 +472,17 @@ function renderOrderDetailView(order) {
     `;
   }
 
-  // Weight & Cost calculation box
+  const scentDisplay = order.scentPrice > 0
+    ? `${WashlyValidators.escapeHtml(order.scent)} (+${window.WashlyApp.formatRupiah(order.scentPrice)})`
+    : `${WashlyValidators.escapeHtml(order.scent || 'Parfum Standar Laundry')} (Gratis)`;
+
   const weightBox = document.getElementById('detail-weight-cost-box');
   if (weightBox) {
     if (order.actualWeight === null) {
       weightBox.innerHTML = `
-        <div class="order-notice mb-md" style="background:var(--color-warning-bg); border-color:var(--color-warning-border); color:var(--color-warning);">
-          <strong>Pakaian Menunggu Penimbangan Laundry</strong><br>
-          Pihak laundry Washly akan menimbang cucian Anda setelah pakaian dijemput oleh kurir. Berat riil dan total biaya pasti akan otomatis tampil di sini.
+        <div class="order-notice mb-md" style="margin-top: 0;">
+          <strong>Pakaian Menunggu Penimbangan Outlet</strong><br>
+          Petugas laundry akan menimbang cucian Anda setelah pakaian diterima di outlet. Berat aktual dan total tagihan otomatis tampil di sini.
         </div>
         <div class="summary-row">
           <span>Berat Pakaian:</span>
@@ -414,31 +490,31 @@ function renderOrderDetailView(order) {
         </div>
         <div class="summary-row">
           <span>Tarif Layanan:</span>
-          <strong>${window.WashlyApp.formatRupiah(order.pricePerUnit)} / ${order.unit}</strong>
+          <strong>${window.WashlyApp.formatRupiah(order.pricePerUnit)} / ${WashlyValidators.escapeHtml(order.unit)}</strong>
         </div>
         <div class="summary-row">
           <span>Parfum:</span>
-          <strong>Sesuai Parfum Laundry</strong>
+          <strong>${scentDisplay}</strong>
         </div>
         <div class="summary-total">
           <span class="summary-total-label">Total Tagihan:</span>
-          <span class="summary-total-value" style="font-size:var(--font-size-lg); color:var(--color-warning);">Menunggu Penimbangan</span>
+          <span class="summary-total-value">Menunggu Penimbangan</span>
         </div>
       `;
     } else {
       const subtotalWeight = Math.round(order.actualWeight * order.pricePerUnit);
       weightBox.innerHTML = `
         <div class="summary-row">
-          <span>Berat Riil Ditimbang:</span>
-          <strong style="color:var(--color-electric-blue); font-size:var(--font-size-base);">${order.actualWeight} ${order.unit}</strong>
+          <span>Berat Ditimbang:</span>
+          <strong style="color:var(--color-electric-blue);">${order.actualWeight} ${WashlyValidators.escapeHtml(order.unit)}</strong>
         </div>
         <div class="summary-row">
-          <span>Tarif (${order.actualWeight} ${order.unit} x ${window.WashlyApp.formatRupiah(order.pricePerUnit)}):</span>
+          <span>Subtotal (${order.actualWeight} ${WashlyValidators.escapeHtml(order.unit)} x ${window.WashlyApp.formatRupiah(order.pricePerUnit)}):</span>
           <strong>${window.WashlyApp.formatRupiah(subtotalWeight)}</strong>
         </div>
         <div class="summary-row">
           <span>Parfum:</span>
-          <strong>Sesuai Parfum Laundry</strong>
+          <strong>${scentDisplay}</strong>
         </div>
         <div class="summary-total">
           <span class="summary-total-label">Total Tagihan Final:</span>
@@ -448,37 +524,40 @@ function renderOrderDetailView(order) {
     }
   }
 
-  // Order Details List
   document.getElementById('detail-service-name').textContent = order.serviceName;
   document.getElementById('detail-customer-name').textContent = order.customerName;
   document.getElementById('detail-customer-phone').textContent = order.customerPhone || '-';
-  document.getElementById('detail-handover-method').textContent = 'Penjemputan Kurir ke Alamat Pelanggan';
+  document.getElementById('detail-handover-method').textContent = formatHandoverLabel(order.handoverMethod);
   document.getElementById('detail-order-notes').textContent = order.notes || 'Tidak ada catatan khusus.';
 
-  // Timeline Activity List
   const timelineListEl = document.getElementById('detail-timeline-list');
   if (timelineListEl && order.timeline) {
-    timelineListEl.innerHTML = order.timeline.map((item, idx) => `
-      <div class="timeline-item ${idx === order.timeline.length - 1 ? 'active' : 'completed'}">
-        <div class="timeline-node"></div>
-        <div>
-          <div class="flex items-center justify-between mb-xs">
-            <strong style="color:var(--color-primary-navy);">${WashlyValidators.escapeHtml(item.status)}</strong>
-            <span class="text-xs text-muted">${window.WashlyApp.formatDateIndo(item.timestamp)}</span>
+    if (order.timeline.length === 0) {
+      timelineListEl.innerHTML = `<p class="text-xs text-muted">Belum ada catatan aktivitas.</p>`;
+    } else {
+      timelineListEl.innerHTML = [...order.timeline].reverse().map((item, idx) => `
+        <div class="timeline-item ${idx === 0 ? 'active' : 'completed'}">
+          <div class="timeline-node"></div>
+          <div>
+            <div class="flex items-center justify-between mb-2xs flex-wrap gap-xs">
+              <strong style="color:var(--color-primary-navy);">${WashlyValidators.escapeHtml(item.status)}</strong>
+              <span class="text-xs text-muted">${window.WashlyApp.formatDateIndo(item.timestamp)}</span>
+            </div>
+            <p class="text-xs text-secondary">${WashlyValidators.escapeHtml(item.note)}</p>
           </div>
-          <p class="text-xs text-secondary">${WashlyValidators.escapeHtml(item.note)}</p>
         </div>
-      </div>
-    `).reverse().join('');
+      `).join('');
+    }
   }
 
-  // Action buttons
   const btnCopy = document.getElementById('btn-copy-code');
   if (btnCopy) {
     btnCopy.addEventListener('click', () => {
-      navigator.clipboard.writeText(order.id).then(() => {
-        window.WashlyApp.showToast(`Kode ${order.id} berhasil disalin ke clipboard!`, 'success');
-      });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(order.id).then(() => {
+          window.WashlyApp.showToast(`Kode ${order.id} disalin ke clipboard.`, 'success');
+        });
+      }
     });
   }
 
@@ -491,7 +570,7 @@ function renderOrderDetailView(order) {
 }
 
 function findTimelineTime(timeline, statusName) {
-  if (!timeline) return '';
+  if (!timeline) return '-';
   const item = timeline.find(t => t.status === statusName);
   return item ? window.WashlyApp.formatDateIndo(item.timestamp, true) : 'Belum tercapai';
 }
@@ -500,13 +579,31 @@ function findTimelineTime(timeline, statusName) {
 // Customer History Page
 // --------------------------------------------------------------------------
 async function initCustomerHistoryPage() {
-  const user = window.WashlyAPI.getCurrentUser();
-  if (!user) {
-    window.location.href = '../login.php';
+  const user = await ensureCustomerSession('customer/history.php');
+  if (!user) return;
+
+  const tbody = document.getElementById('history-orders-tbody');
+  if (tbody) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted" style="padding: 20px;">Memuat daftar transaksi...</td></tr>`;
+  }
+
+  let orders = [];
+  try {
+    orders = await window.WashlyAPI.orders.listCustomerOrders(user.id);
+  } catch (err) {
+    window.WashlyApp.showToast(err.message || 'Gagal memuat riwayat pesanan.', 'error');
+    if (tbody) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="text-center text-sm" style="padding: 20px; color: var(--color-error);">
+            Gagal memuat riwayat transaksi: ${WashlyValidators.escapeHtml(err.message || 'Terjadi kesalahan.')}
+          </td>
+        </tr>
+      `;
+    }
     return;
   }
 
-  const orders = await window.WashlyAPI.orders.listCustomerOrders(user.id);
   let activeStatusFilter = 'Semua';
   let searchQuery = '';
 
@@ -519,13 +616,12 @@ async function initCustomerHistoryPage() {
 
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      filtered = filtered.filter(o => 
-        o.id.toLowerCase().includes(q) || 
+      filtered = filtered.filter(o =>
+        o.id.toLowerCase().includes(q) ||
         o.serviceName.toLowerCase().includes(q)
       );
     }
 
-    const tbody = document.getElementById('history-orders-tbody');
     const countEl = document.getElementById('history-total-count');
     if (countEl) countEl.textContent = `${filtered.length} Pesanan`;
 
@@ -534,10 +630,10 @@ async function initCustomerHistoryPage() {
     if (filtered.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="7" class="text-center" style="padding: var(--space-2xl);">
+          <td colspan="7" class="text-center" style="padding: 24px;">
             <div class="empty-state">
               <div class="empty-state-title">Tidak ada pesanan ditemukan</div>
-              <div class="empty-state-text">Coba ubah kata kunci pencarian atau filter status pesanan.</div>
+              <div class="empty-state-text">Ubah filter status atau kata kunci pencarian.</div>
             </div>
           </td>
         </tr>
@@ -550,7 +646,7 @@ async function initCustomerHistoryPage() {
         <td><strong style="color:var(--color-primary-navy);">${WashlyValidators.escapeHtml(order.id)}</strong></td>
         <td>${window.WashlyApp.formatDateIndo(order.createdAt, false)}</td>
         <td>${WashlyValidators.escapeHtml(order.serviceName)}</td>
-        <td>${order.actualWeight !== null ? `${order.actualWeight} ${order.unit}` : '<span class="text-muted">Menunggu Penimbangan</span>'}</td>
+        <td>${order.actualWeight !== null ? `${order.actualWeight} ${WashlyValidators.escapeHtml(order.unit)}` : '<span class="text-muted">Menunggu Penimbangan</span>'}</td>
         <td><strong>${window.WashlyApp.formatRupiah(order.finalCost)}</strong></td>
         <td>${window.WashlyApp.renderStatusBadge(order.status)}</td>
         <td class="text-right">
@@ -560,7 +656,6 @@ async function initCustomerHistoryPage() {
     `).join('');
   };
 
-  // Filter tab buttons
   const filterBtns = document.querySelectorAll('.history-filter-btn');
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
@@ -571,7 +666,6 @@ async function initCustomerHistoryPage() {
     });
   });
 
-  // Search input
   const searchInput = document.getElementById('history-search-input');
   if (searchInput) {
     searchInput.addEventListener('input', (e) => {
@@ -586,12 +680,9 @@ async function initCustomerHistoryPage() {
 // --------------------------------------------------------------------------
 // Customer Profile Page
 // --------------------------------------------------------------------------
-function initCustomerProfilePage() {
-  const user = window.WashlyAPI.getCurrentUser();
-  if (!user) {
-    window.location.href = '../login.php';
-    return;
-  }
+async function initCustomerProfilePage() {
+  const user = await ensureCustomerSession('customer/profile.php');
+  if (!user) return;
 
   const nameInput = document.getElementById('profile-name');
   const emailInput = document.getElementById('profile-email');
@@ -599,7 +690,6 @@ function initCustomerProfilePage() {
   const addressInput = document.getElementById('profile-address');
   const form = document.getElementById('customer-profile-form');
 
-  // Sync profile card header with active user session
   const cardTitleEl = document.querySelector('main .card-header .card-title');
   const cardAvatarEl = document.querySelector('main .card-header .user-avatar');
   if (cardTitleEl && user.name) cardTitleEl.textContent = user.name;
@@ -612,43 +702,64 @@ function initCustomerProfilePage() {
   if (phoneInput) phoneInput.value = user.phone || '';
   if (addressInput) addressInput.value = user.address || '';
 
-  if (form) {
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
+  if (!form) return;
 
-      if (!WashlyValidators.minLength(nameInput.value, 3)) {
-        window.WashlyApp.showToast('Nama minimal 3 karakter.', 'error');
-        return;
-      }
+  // In live backend mode, /auth/me.php provides read-only account info while /users/update-profile.php is not implemented on backend
+  if (!window.WashlyAPI.isDemoMode()) {
+    if (nameInput) nameInput.readOnly = true;
+    if (phoneInput) phoneInput.readOnly = true;
+    if (addressInput) addressInput.readOnly = true;
 
-      if (!WashlyValidators.isIndonesianPhone(phoneInput.value)) {
-        window.WashlyApp.showToast('Nomor HP tidak valid.', 'error');
-        return;
-      }
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) {
+      submitBtn.style.display = 'none';
+    }
 
-      const submitBtn = form.querySelector('button[type="submit"]');
-      const originalText = submitBtn ? submitBtn.textContent : '';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Menyimpan...';
-      }
-
-      try {
-        await window.WashlyAPI.users.updateProfile({
-          id: user.id,
-          name: nameInput.value.trim(),
-          phone: phoneInput.value.trim(),
-          address: addressInput.value.trim()
-        });
-        window.WashlyApp.showToast('Profil berhasil diperbarui.', 'success');
-        setTimeout(() => window.location.reload(), 400);
-      } catch (err) {
-        window.WashlyApp.showToast(err.message || 'Gagal memperbarui profil.', 'error');
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = originalText;
-        }
-      }
-    });
+    const infoNotice = document.createElement('div');
+    infoNotice.className = 'order-notice';
+    infoNotice.style.backgroundColor = 'var(--color-surface-hover)';
+    infoNotice.style.borderColor = 'var(--color-border)';
+    infoNotice.style.color = 'var(--color-text-secondary)';
+    infoNotice.innerHTML = 'Informasi akun dimuat langsung dari sesi pelanggan aktif. Anda tetap dapat menyesuaikan alamat penjemputan pada setiap pembuatan pesanan baru.';
+    form.appendChild(infoNotice);
+    return;
   }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    if (!WashlyValidators.minLength(nameInput.value, 3)) {
+      window.WashlyApp.showToast('Nama minimal 3 karakter.', 'error');
+      return;
+    }
+
+    if (!WashlyValidators.isIndonesianPhone(phoneInput.value)) {
+      window.WashlyApp.showToast('Nomor HP tidak valid.', 'error');
+      return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn ? submitBtn.textContent : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menyimpan...';
+    }
+
+    try {
+      await window.WashlyAPI.users.updateProfile({
+        id: user.id,
+        name: nameInput.value.trim(),
+        phone: phoneInput.value.trim(),
+        address: addressInput.value.trim()
+      });
+      window.WashlyApp.showToast('Profil berhasil diperbarui.', 'success');
+      setTimeout(() => window.location.reload(), 350);
+    } catch (err) {
+      window.WashlyApp.showToast(err.message || 'Gagal memperbarui profil.', 'error');
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    }
+  });
 }

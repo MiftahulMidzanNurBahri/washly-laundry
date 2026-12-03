@@ -1,119 +1,102 @@
 <?php
 $requestedOrderId = isset($_GET['id']) ? trim((string) $_GET['id']) : '';
-$pageTitle = ($requestedOrderId !== '' ? "Proses {$requestedOrderId} — " : '') . 'Proses & Timbang Pesanan — Admin Washly';
-$pageDescription = 'Antarmuka penimbangan pakaian, kalkulasi biaya riil, dan pembaruan tahapan status pesanan Washly.';
+$pageTitle = ($requestedOrderId !== '' ? "Proses {$requestedOrderId} - " : '') . 'Detail & Proses Pesanan - Admin Washly';
+$pageDescription = 'Halaman input berat timbangan dan pembaruan status pesanan.';
 $basePrefix = '../';
 $extraCss = 'admin.css';
 $pageScript = 'admin.js';
 $activeNav = 'orders';
-$topbarTitle = 'Pemrosesan Pesanan & Penimbangan';
-$topbarSubtitle = 'SOP Penetapan Berat Riil & Pembaruan Status';
+$topbarTitle = 'Proses Pesanan';
+$topbarSubtitle = 'Input berat cucian dan perbarui status';
 
 require_once __DIR__ . '/../includes/head.php';
 ?>
 
-  <div class="admin-layout">
+  <div class="admin-layout sidebar-open">
 
 <?php require_once __DIR__ . '/../includes/admin-sidebar.php'; ?>
 
-    <!-- Main Shell -->
     <div class="admin-main">
 
 <?php require_once __DIR__ . '/../includes/admin-topbar.php'; ?>
 
-      <!-- Main Content -->
       <main class="admin-content">
 
-        <div class="mb-lg">
-          <a href="orders.php" class="text-xs text-link font-semibold mb-xs" style="display:inline-block;">← Kembali ke Daftar Pesanan</a>
-          <div class="flex items-center justify-between flex-wrap gap-sm">
-            <div class="flex items-center gap-sm">
-              <h2 id="admin-detail-order-id"><?= $requestedOrderId !== '' ? washly_e($requestedOrderId) : 'Memuat...' ?></h2>
-              <div id="admin-detail-status-badge"></div>
-            </div>
+        <div class="mb-md">
+          <a href="orders.php" class="text-xs text-link">&larr; Kembali ke Daftar Pesanan</a>
+          <div class="flex items-center gap-xs flex-wrap mt-2xs">
+            <h2 id="admin-detail-order-id"><?= $requestedOrderId !== '' ? washly_e($requestedOrderId) : 'Memuat...' ?></h2>
+            <div id="admin-detail-status-badge"></div>
           </div>
         </div>
 
-        <!-- 2 Column Processing Layout -->
         <div class="admin-processing-layout">
 
-          <!-- Left Column: Order Data & Activity History -->
+          <!-- Kolom Kiri: Data Pesanan & Riwayat -->
           <div>
-
-            <div class="card mb-lg">
+            <div class="card mb-md">
               <div class="card-header">
-                <h3 class="card-title">Rincian Informasi Pesanan</h3>
+                <h3 class="card-title">Data Pesanan</h3>
               </div>
               <div class="card-body">
-                <div class="grid grid-cols-2 gap-md">
-                  <div>
-                    <span class="text-xs text-muted block">Nama Pelanggan:</span>
-                    <strong id="admin-detail-customer-name" style="font-size:var(--font-size-base);">-</strong>
-                  </div>
-                  <div>
-                    <span class="text-xs text-muted block">Nomor WhatsApp:</span>
-                    <strong id="admin-detail-customer-phone" style="font-size:var(--font-size-base);">-</strong>
-                  </div>
-                  <div>
-                    <span class="text-xs text-muted block">Paket Layanan:</span>
-                    <strong id="admin-detail-service" style="color:var(--color-electric-blue);">-</strong>
-                  </div>
-                  <div>
-                    <span class="text-xs text-muted block">Metode Penyerahan:</span>
-                    <strong id="admin-detail-handover">Penjemputan Kurir</strong>
-                  </div>
-                  <div>
-                    <span class="text-xs text-muted block">Parfum Laundry:</span>
-                    <strong id="admin-detail-scent">Mengikuti Parfum Laundry</strong>
-                  </div>
-                  <div>
-                    <span class="text-xs text-muted block">Waktu Dibuat:</span>
-                    <span id="admin-detail-created" class="text-sm font-medium">-</span>
-                  </div>
+                <div class="summary-row">
+                  <span>Nama Pelanggan:</span>
+                  <strong id="admin-detail-customer-name">-</strong>
+                </div>
+                <div class="summary-row">
+                  <span>Nomor WhatsApp:</span>
+                  <strong id="admin-detail-customer-phone">-</strong>
+                </div>
+                <div class="summary-row">
+                  <span>Paket Layanan:</span>
+                  <strong id="admin-detail-service">-</strong>
+                </div>
+                <div class="summary-row">
+                  <span>Metode Penyerahan:</span>
+                  <span id="admin-detail-handover">Penjemputan Kurir</span>
+                </div>
+                <div class="summary-row">
+                  <span>Parfum:</span>
+                  <span id="admin-detail-scent">Mengikuti Parfum Laundry</span>
+                </div>
+                <div class="summary-row">
+                  <span>Waktu Dibuat:</span>
+                  <span id="admin-detail-created">-</span>
                 </div>
 
-                <div class="mt-md pt-sm" style="border-top:1px solid var(--color-border-light);">
-                  <span class="text-xs text-muted block mb-2xs">Catatan / Permintaan Khusus Pelanggan:</span>
-                  <p id="admin-detail-notes" class="text-sm text-secondary" style="font-style:italic;">
-                    -
-                  </p>
+                <div class="mt-sm pt-sm" style="border-top: 1px solid var(--color-border-light);">
+                  <span class="text-xs text-muted block">Catatan Pelanggan:</span>
+                  <p id="admin-detail-notes" class="text-sm mt-2xs">-</p>
                 </div>
               </div>
             </div>
 
-            <!-- Activity History Log -->
             <div class="card">
               <div class="card-header">
-                <h3 class="card-title">Riwayat Log Status &amp; Audit</h3>
+                <h3 class="card-title">Riwayat Perubahan Status</h3>
               </div>
               <div class="card-body">
                 <div class="timeline" id="admin-timeline-history">
-                  <!-- Dynamically populated by js/admin.js -->
+                  <!-- Diisi oleh js/admin.js -->
                 </div>
               </div>
             </div>
-
           </div>
 
-          <!-- Right Column: Weighing & Status Update Form -->
+          <!-- Kolom Kanan: Form Input Berat & Status -->
           <div>
             <div class="card">
-              <div class="card-header" style="background:var(--color-surface-hover);">
-                <div>
-                  <h3 class="card-title">Penimbangan &amp; Transisi Status</h3>
-                  <p class="card-subtitle">Wajib isi berat aktual pakaian saat serah terima di outlet</p>
-                </div>
+              <div class="card-header">
+                <h3 class="card-title">Form Penimbangan &amp; Status</h3>
               </div>
 
               <div class="card-body">
                 <form id="admin-processing-form">
-
-                  <!-- Weight Input Field -->
-                  <div class="form-group mb-md">
+                  <div class="form-group">
                     <label for="admin-input-actual-weight" class="form-label">
-                      Berat Aktual Pakaian Ditimbang <span class="required">*</span>
+                      Berat Cucian <span class="required">*</span>
                     </label>
-                    <div class="weight-input-box highlight">
+                    <div class="weight-input-box">
                       <div class="weight-display-group">
                         <input
                           type="number"
@@ -126,50 +109,40 @@ require_once __DIR__ . '/../includes/head.php';
                         >
                         <span class="weight-unit service-unit-label">kg</span>
                       </div>
-                      <div class="text-xs text-muted mt-xs">
-                        Masukkan angka hasil timbangan digital outlet.
-                      </div>
                     </div>
                   </div>
 
-                  <!-- Live Cost Calculation Card -->
-                  <div class="cost-calculation-panel mb-lg">
-                    <span class="text-xs font-semibold text-muted block mb-2xs">Perhitungan Otomatis:</span>
+                  <div class="cost-calculation-panel mb-md">
                     <div class="cost-row">
-                      <span>Subtotal Cucian:</span>
+                      <span>Subtotal:</span>
                       <strong id="admin-calc-subtotal">-</strong>
                     </div>
                     <div class="cost-row total">
-                      <span>Total Biaya Akhir:</span>
-                      <strong id="admin-calc-total" style="color:var(--color-electric-blue); font-size:var(--font-size-lg);">-</strong>
+                      <span>Total Biaya:</span>
+                      <strong id="admin-calc-total">-</strong>
                     </div>
                   </div>
 
-                  <!-- Status Transition Radio Selector -->
-                  <div class="form-group mb-md">
-                    <label class="form-label">Perbarui Tahapan Status SOP:</label>
+                  <div class="form-group">
+                    <label class="form-label">Pilih Status Berikutnya:</label>
                     <div class="status-transition-selector" id="status-transition-options-container">
-                      <!-- Dynamically populated with strict SOP validation by js/admin.js -->
+                      <!-- Diisi oleh js/admin.js -->
                     </div>
                   </div>
 
-                  <!-- Admin Notes Field -->
-                  <div class="form-group mb-lg">
-                    <label for="admin-processing-notes" class="form-label">
-                      Catatan Petugas (Opsional)
-                    </label>
+                  <div class="form-group">
+                    <label for="admin-processing-notes" class="form-label">Catatan Petugas (Opsional)</label>
                     <textarea
                       id="admin-processing-notes"
                       class="form-textarea"
                       rows="2"
-                      placeholder="Contoh: Ada 1 kemeja bernoda kopi di kerah, luntur dicek aman."
+                      placeholder="Catatan tambahan dari petugas..."
                     ></textarea>
                   </div>
 
-                  <button type="submit" id="btn-save-admin-processing" class="btn btn-primary btn-lg" style="width: 100%;">
-                    Simpan &amp; Perbarui Status
+                  <button type="submit" id="btn-save-admin-processing" class="btn btn-primary" style="width: 100%;">
+                    Simpan Perubahan
                   </button>
-
                 </form>
               </div>
             </div>

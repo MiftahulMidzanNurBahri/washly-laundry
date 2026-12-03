@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Masuk ke Akun Washly';
-$pageDescription = 'Masuk ke akun Washly Laundry Anda untuk memesan layanan dan memantau status cucian.';
+$pageTitle = 'Login - Washly Laundry';
+$pageDescription = 'Halaman login aplikasi Washly Laundry.';
 $basePrefix = '';
 $extraCss = 'auth.css';
 $pageScript = 'auth.js';
@@ -11,18 +11,15 @@ require_once __DIR__ . '/includes/head.php';
   <div class="auth-wrapper">
     <div class="auth-card">
       <div class="auth-header">
-        <div class="flex items-center justify-between mb-sm">
-          <a href="index.php" class="auth-logo" style="margin-bottom:0;"><span>Washly</span></a>
-          <?= washly_theme_toggle_button() . "\n" ?>
-        </div>
-        <h1 class="auth-title">Selamat Datang Kembali</h1>
-        <p class="auth-desc">Masuk menggunakan email dan kata sandi akun Anda</p>
+        <span class="auth-logo">Washly Laundry</span>
+        <h1 class="auth-title">Login</h1>
+        <p class="auth-desc">Silakan masuk menggunakan akun Anda.</p>
       </div>
 
       <form id="washly-login-form" novalidate>
         <div class="form-group">
           <label for="login-email" class="form-label">
-            Alamat Email <span class="required">*</span>
+            Email <span class="required">*</span>
           </label>
           <input
             type="email"
@@ -36,11 +33,9 @@ require_once __DIR__ . '/includes/head.php';
         </div>
 
         <div class="form-group">
-          <div class="flex items-center justify-between mb-xs">
-            <label for="login-password" class="form-label" style="margin-bottom:0;">
-              Kata Sandi <span class="required">*</span>
-            </label>
-          </div>
+          <label for="login-password" class="form-label">
+            Kata Sandi <span class="required">*</span>
+          </label>
           <div class="input-password-wrapper">
             <input
               type="password"
@@ -55,16 +50,13 @@ require_once __DIR__ . '/includes/head.php';
           <div class="form-error"></div>
         </div>
 
-        <button type="submit" class="btn btn-primary btn-lg mt-md" style="width: 100%;">
+        <button type="submit" class="btn btn-primary mt-xs" style="width: 100%;">
           Masuk
         </button>
       </form>
 
       <div class="auth-footer">
-        Belum memiliki akun? <a href="register.php">Daftar Akun Baru</a>
-        <div class="mt-xs">
-          <a href="index.php" class="text-xs text-muted">← Kembali ke Halaman Utama</a>
-        </div>
+        Belum punya akun? <a href="register.php">Daftar Akun Baru</a>
       </div>
     </div>
   </div>

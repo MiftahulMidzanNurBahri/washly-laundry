@@ -1,6 +1,6 @@
 <?php
-$pageTitle = 'Dashboard Pelanggan — Washly';
-$pageDescription = 'Pantau pesanan laundry berjalan, estimasi selesai, dan riwayat pesanan Anda di Washly.';
+$pageTitle = 'Dashboard Pelanggan - Washly Laundry';
+$pageDescription = 'Dashboard pelanggan Washly Laundry.';
 $basePrefix = '../';
 $extraCss = 'customer.css';
 $pageScript = 'customer.js';
@@ -10,95 +10,71 @@ require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/customer-header.php';
 ?>
 
-  <!-- Main Content Container -->
-  <main class="container" style="padding-top: var(--space-xl); padding-bottom: var(--space-3xl);">
+  <main class="container" style="padding-top: 20px; padding-bottom: 36px;">
 
-    <!-- Welcome Hero Banner -->
+    <!-- Header Dashboard -->
     <section class="welcome-hero">
       <div class="welcome-text">
-        <h1>Selamat Datang di Portal Laundry Anda</h1>
-        <p>Pantau proses cucian Anda secara transparan dari serah terima pakaian hingga siap diambil di outlet.</p>
+        <h1>Dashboard Pelanggan</h1>
+        <p>Pantau status pesanan cucian Anda atau buat pesanan penjemputan baru.</p>
       </div>
       <div>
-        <a href="order.php" class="btn btn-primary">
-          + Buat Pesanan Baru
-        </a>
+        <a href="order.php" class="btn btn-primary">+ Buat Pesanan Baru</a>
       </div>
     </section>
 
-    <!-- Overview Stats Cards -->
+    <!-- Ringkasan Jumlah Pesanan -->
     <section class="stats-grid">
       <div class="stat-card">
-        <div>
-          <div class="stat-value" id="stat-active-count">0</div>
-          <div class="stat-label">Pesanan Sedang Diproses</div>
-        </div>
+        <div class="stat-label">Sedang Diproses</div>
+        <div class="stat-value" id="stat-active-count">0</div>
       </div>
 
       <div class="stat-card">
-        <div>
-          <div class="stat-value" id="stat-ready-count">0</div>
-          <div class="stat-label">Pakaian Siap Diambil</div>
-        </div>
+        <div class="stat-label">Siap Diambil</div>
+        <div class="stat-value" id="stat-ready-count">0</div>
       </div>
 
       <div class="stat-card">
-        <div>
-          <div class="stat-value" id="stat-completed-count">0</div>
-          <div class="stat-label">Pesanan Selesai</div>
-        </div>
+        <div class="stat-label">Pesanan Selesai</div>
+        <div class="stat-value" id="stat-completed-count">0</div>
       </div>
     </section>
 
-    <!-- Ongoing Spotlight & Quick Track Grid -->
-    <div class="grid grid-cols-3 gap-xl mb-xl">
-      <!-- Spotlight (2 cols on desktop) -->
-      <div style="grid-column: span 2;">
-        <div class="flex items-center justify-between mb-sm">
-          <h4>Status Pesanan Berjalan</h4>
-          <a href="history.php" class="text-xs text-link font-semibold">Semua Pesanan →</a>
-        </div>
-        <div id="ongoing-order-spotlight">
-          <!-- Populated by js/customer.js -->
-        </div>
+    <!-- Form Lacak Cepat -->
+    <section class="card mb-md">
+      <div class="card-body" style="padding: 12px 16px;">
+        <form id="tracking-quick-form" class="flex items-center gap-xs flex-wrap">
+          <label for="tracking-input-code" class="text-sm font-semibold">Cek Kode Nota:</label>
+          <input
+            type="text"
+            id="tracking-input-code"
+            class="form-control"
+            placeholder="Contoh: WSH-202610-001"
+            required
+            style="flex: 1; min-width: 180px; text-transform: uppercase;"
+          >
+          <button type="submit" class="btn btn-secondary btn-sm">Lacak Pesanan</button>
+        </form>
       </div>
+    </section>
 
-      <!-- Quick Tracking Form Widget (1 col) -->
-      <div>
-        <div class="card" style="padding: var(--space-lg); height: 100%;">
-          <div class="flex items-center gap-xs mb-2xs" style="color:var(--color-electric-blue);">
-            <span class="text-xs font-semibold">Pelacakan Cepat</span>
-          </div>
-          <h4 style="margin-bottom: var(--space-xs);">Lacak Kode Nota</h4>
-          <p class="text-xs text-secondary mb-md">
-            Punya kode nota pesanan lain? Ketik kode di bawah untuk langsung membuka rincian status.
-          </p>
-
-          <form id="tracking-quick-form">
-            <div class="form-group mb-sm">
-              <label for="tracking-input-code" class="form-label text-xs">Nomor Kode Pesanan</label>
-              <input
-                type="text"
-                id="tracking-input-code"
-                class="form-control"
-                placeholder="Contoh: WSH-202610-001"
-                required
-                style="text-transform: uppercase; font-weight:700;"
-              >
-            </div>
-            <button type="submit" class="btn btn-secondary btn-sm" style="width: 100%;">
-              Lacak Pesanan
-            </button>
-          </form>
-        </div>
+    <!-- Pesanan Berjalan -->
+    <section class="mb-lg">
+      <div class="flex items-center justify-between mb-xs">
+        <h4>Pesanan Berjalan</h4>
+        <a href="history.php" class="text-xs text-link">Lihat Semua Riwayat</a>
       </div>
-    </div>
+      <div id="ongoing-order-spotlight">
+        <!-- Diisi oleh js/customer.js -->
+      </div>
+    </section>
 
-    <!-- Recent Orders Table -->
+    <!-- Tabel Riwayat Terbaru -->
     <section>
-      <div class="flex items-center justify-between mb-sm">
-        <h4>Riwayat Pesanan Terbaru</h4>
-        <a href="history.php" class="text-xs text-link font-semibold">Lihat Selengkapnya →</a>
+      <div class="flex items-center justify-between mb-xs">
+        <h4>5 Pesanan Terakhir</h4>
+        <a href="history.php" class="text-xs text-link">Selengkapnya</a>
       </div>
 
       <div class="table-container">
@@ -115,7 +91,7 @@ require_once __DIR__ . '/../includes/customer-header.php';
             </tr>
           </thead>
           <tbody id="recent-orders-tbody">
-            <!-- Populated dynamically -->
+            <!-- Diisi oleh js/customer.js -->
           </tbody>
         </table>
       </div>
